@@ -1,0 +1,12 @@
+{
+  "name": "stempeluhr",
+  "private": true,
+  "description": "Arbeitszeitbetrugssimulator 3000",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.155.0"
+  }
+}
