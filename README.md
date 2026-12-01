@@ -1,6 +1,6 @@
 # Arbeitszeitbetrugssimulator 3000
 
-Eine alte, abgeranzte Stempeluhr für den Browser: https://stempeluhr.pfleger.work
+Eine alte, abgeranzte Stempeluhr für den Browser: https://azb.pfleger.work
 
 - **Einstempeln / Ausstempeln**: Die Uhr zeigt die echte Uhrzeit, das Zählwerk die echte Zeit seit dem Einstempeln.
 - **Biercounter**: „+ Prost“ und „−“.
@@ -17,7 +17,7 @@ Nur Spaß, kein echtes Zeiterfassungssystem. Keine Werbung, kein Tracking, Schri
 | `public/css/style.css` | Aussehen (Rost, Kratzer, Zählwerk, Zettel) |
 | `public/js/app.js` | Uhr, Timer, Bier, Gölb, Cookie, Ostereier, Töne |
 | `public/impressum.html`, `public/datenschutz.html` | Rechtstexte |
-| `wrangler.jsonc` | Cloudflare-Einstellungen, Domain `stempeluhr.pfleger.work` |
+| `wrangler.jsonc` | Cloudflare-Einstellungen, Domain `azb.pfleger.work` |
 
 ## Ostereier (Spoiler)
 
@@ -38,6 +38,6 @@ Ohne Zähler: Freitag ab 13 Uhr hängt ein Zettel an der Wand, nach 10 Stunden m
 
 ## Cloudflare einrichten (einmalig)
 
-Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `stempeluhr`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `stempeluhr.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
+Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `stempeluhr`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `azb.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
 
 Lokal ansehen: `npm install`, dann `npx wrangler dev`.

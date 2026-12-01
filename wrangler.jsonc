@@ -12,6 +12,6 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "stempeluhr.pfleger.work", "custom_domain": true }
+    { "pattern": "azb.pfleger.work", "custom_domain": true }
   ]
 }
