@@ -7,6 +7,9 @@ Eine alte, abgeranzte Stempeluhr für den Browser: https://azb.pfleger.work
 - **Gölb**: Krankmeldung holen. Auf der Uhr erscheint „KRANK GEMELDET“, Bier zählen geht trotzdem.
 - **Stempelkarte**: die letzten Schichten mit Kommen, Gehen, Stunden und Bier.
 - Alles bleibt in einem Cookie (`azbs`) im Browser gespeichert, auch wenn der Browser zu ist, bis ausgestempelt wird.
+- Solange der Gölb aktiv ist, steht der Arbeitszeit-Zähler still.
+- Beim Bier: Krug ploppt auf, goldenes Leuchten, Blasen steigen.
+- Ab und zu fährt ein kleiner Panzer oder ein Öltanker durch, oder es regnet Schrauben (zum Ausprobieren in der Konsole: `azbs.happen("tank")`, `"tanker"`, `"screws"`).
 - 8 Ostereier (Zähler unten auf der Seite).
 
 Nur Spaß, kein echtes Zeiterfassungssystem. Keine Werbung, kein Tracking, Schriften lokal.

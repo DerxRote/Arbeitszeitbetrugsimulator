@@ -545,3 +545,80 @@ a { color: var(--yellow); }
   .goelb-paper { width: 132px; right: -6px; }
   .sticker { left: -6px; }
 }
+
+/* Ab und zu: Panzer, Öltanker, Schraubenregen */
+.drive {
+  position: fixed;
+  left: 0;
+  bottom: 4px;
+  z-index: 12;
+  pointer-events: none;
+  animation: drive linear forwards;
+}
+.drive svg { display: block; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); }
+@keyframes drive { from { transform: translateX(-260px); } to { transform: translateX(calc(100vw + 20px)); } }
+.tank svg { animation: rumble .18s steps(2) infinite; }
+@keyframes rumble { 50% { transform: translateY(-1px); } }
+.ship { bottom: 8px; }
+.ship svg { animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes bob { 0%, 100% { transform: rotate(-1.5deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(3px); } }
+.sea {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 18px;
+  z-index: 13;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10px -4px, transparent 11px, #2f6f8f 12px) 0 0 / 22px 22px repeat-x,
+    linear-gradient(180deg, #2f6f8f, #1f4e66);
+  opacity: .92;
+  animation: seaIn 19s linear forwards;
+}
+@keyframes seaIn { 0% { transform: translateY(100%); } 4%, 96% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+.screw {
+  position: fixed;
+  top: -40px;
+  z-index: 14;
+  pointer-events: none;
+  animation: screwFall linear forwards;
+}
+@keyframes screwFall { to { transform: translateY(calc(100vh + 60px)) rotate(var(--spin, 540deg)); } }
+
+/* Bier auf! */
+.bubble { border-width: 2px; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), rgba(255, 210, 80, .18) 45%, rgba(255, 200, 60, .08)); }
+.cheers { position: fixed; inset: 0; z-index: 16; pointer-events: none; display: grid; place-items: center; visibility: hidden; }
+.cheers.on { visibility: visible; }
+.cheers-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 196, 60, .42), rgba(255, 170, 40, .14) 45%, transparent 75%);
+  opacity: 0;
+}
+.cheers.on .cheers-glow { animation: glow 1.9s ease-out forwards; }
+@keyframes glow { 15% { opacity: 1; } 100% { opacity: 0; } }
+.cheers-mug, .cheers-text { grid-area: 1 / 1; }
+.cheers-mug { opacity: 0; }
+.cheers.on .cheers-mug { animation: mugPop 1.9s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes mugPop {
+  0% { transform: scale(.2) rotate(-20deg); opacity: 0; }
+  18% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  30% { transform: scale(1) rotate(-6deg); }
+  45% { transform: scale(1) rotate(4deg); }
+  75% { transform: translateY(-20px) rotate(0); opacity: 1; }
+  100% { transform: translateY(-80px) scale(.8); opacity: 0; }
+}
+.cheers .drip { animation: drip 1.2s ease-in .3s infinite; }
+@keyframes drip { to { transform: translateY(14px); opacity: 0; } }
+.cheers-text {
+  margin-top: 210px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  color: #ffe9a8;
+  text-shadow: 0 2px 0 #7a4a10, 0 0 18px rgba(255, 190, 60, .8);
+  opacity: 0;
+}
+.cheers.on .cheers-text { animation: cheerText 1.9s ease-out forwards; }
+@keyframes cheerText { 0%, 12% { opacity: 0; transform: translateY(10px) scale(.8); } 25% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+body.happy .clock { animation: happy .6s ease-out; }
+@keyframes happy { 30% { transform: scale(1.02) rotate(-.6deg); } 60% { transform: scale(.995) rotate(.4deg); } }
+body.happy .clock.wobble { animation: wobble 4s ease-in-out infinite; }
