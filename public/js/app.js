@@ -10,8 +10,9 @@
   const DAY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
   // ---------- Zustand ----------
-  // i = eingestempelt seit (ms), k = Gölb seit (ms), b = Biere, c = Stempelkarte, e = gefundene Ostereier, m = Ton aus
-  let state = { i: null, k: null, b: 0, c: [], e: [], m: 0 };
+  // i = eingestempelt seit (ms), k = Gölb seit (ms), p = Gölb-Zeit vorher (ms, zählt nicht), b = Biere,
+  // c = Stempelkarte, e = gefundene Ostereier, m = Ton aus
+  let state = { i: null, k: null, p: 0, b: 0, c: [], e: [], m: 0 };
 
   function load() {
     const raw = document.cookie.split("; ").find((c) => c.startsWith(COOKIE + "="));
@@ -21,6 +22,7 @@
       state = {
         i: typeof s.i === "number" ? s.i : null,
         k: typeof s.k === "number" ? s.k : null,
+        p: typeof s.p === "number" && s.p > 0 ? s.p : 0,
         b: Math.max(0, Math.min(999, s.b | 0)),
         c: Array.isArray(s.c) ? s.c.slice(-6) : [],
         e: Array.isArray(s.e) ? s.e.filter((x) => EGGS.includes(x)) : [],
@@ -72,7 +74,7 @@
   }
   const sfx = {
     punch() { const a = audio(); if (!a) return; noise(a, 0.06, 2400, 1.2, 0.6); tone(a, 120, 0.18, 0.5, "triangle", 0.02, 50); noise(a, 0.12, 700, 0.8, 0.5, "bandpass", 0.09); tone(a, 1800, 0.25, 0.08, "sine", 0.1); },
-    beer() { const a = audio(); if (!a) return; noise(a, 0.35, 5200, 0.6, 0.35, "highpass"); tone(a, 420, 0.06, 0.15, "square", 0, 300); },
+    beer() { const a = audio(); if (!a) return; tone(a, 900, 0.07, 0.35, "sine", 0, 260); noise(a, 0.05, 1500, 1, 0.5, "bandpass", 0.01); noise(a, 0.6, 5200, 0.6, 0.3, "highpass", 0.06); [523, 659, 784].forEach((f, i) => tone(a, f, 0.3, 0.06, "sine", 0.35 + i * 0.07)); },
     minus() { const a = audio(); if (!a) return; tone(a, 300, 0.12, 0.15, "triangle", 0, 140); },
     paper() { const a = audio(); if (!a) return; for (let i = 0; i < 5; i++) noise(a, 0.05, 3000 + i * 400, 1, 0.25, "bandpass", i * 0.04); tone(a, 90, 0.15, 0.4, "sine", 0.2, 40); },
     bell() { const a = audio(); if (!a) return; [0, 0.18, 0.36].forEach((w) => { tone(a, 1320, 0.6, 0.12, "sine", w); tone(a, 1980, 0.4, 0.05, "sine", w); }); },
@@ -85,6 +87,12 @@
   const hm = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const dayLabel = (ts) => { const d = new Date(ts); return `${DAY[d.getDay()]} ${pad(d.getDate())}.`; };
   function hours(ms) { return (ms / 3600000).toFixed(2).replace(".", ","); }
+  // Arbeitszeit ohne Gölb-Zeit: solange der Gölb aktiv ist, bleibt der Zähler stehen
+  function worked(now) {
+    if (!state.i) return 0;
+    const sick = state.p + (state.k ? now - state.k : 0);
+    return Math.max(0, now - state.i - sick);
+  }
 
   let toastTimer;
   function toast(title, text, ms = 3800) {
@@ -185,7 +193,7 @@
     renderDial(now);
 
     const win = $("window");
-    let elapsed = state.i ? Math.max(0, now - state.i) : 0;
+    let elapsed = worked(now);
     let h = Math.floor(elapsed / 3600000);
     if (h > 99) h = 99;
     const str = `${pad(h)}:${pad(Math.floor(elapsed / 60000) % 60)}:${pad(Math.floor(elapsed / 1000) % 60)}`;
@@ -202,7 +210,7 @@
     else if (state.i) status = "EINGESTEMPELT UM " + hm(state.i);
     else status = "AUSGESTEMPELT";
     $("status").textContent = status;
-    $("winLabel").textContent = state.k ? "ARBEITSZEIT (ANGEBLICH)" : "ARBEITSZEIT";
+    $("winLabel").textContent = state.k ? "ARBEITSZEIT (ANGEHALTEN)" : "ARBEITSZEIT";
     $("sickStamp").hidden = !state.k;
 
     // Freitag ab 13 Uhr
@@ -247,7 +255,7 @@
         cell(dayLabel(r.i)),
         cell(hm(r.i)),
         cell(r.o ? hm(r.o) : "", ""),
-        cell(r.o ? (r.k ? "K" : hours(r.o - r.i)) : "", r.k ? "k" : ""),
+        cell(r.o ? hours(typeof r.w === "number" ? r.w : r.o - r.i) + (r.k ? " K" : "") : "", r.k ? "k" : ""),
         cell(String(r.b)),
       );
       body.append(tr);
@@ -283,13 +291,13 @@
       if (d.getHours() === 13 && d.getMinutes() === 37) egg("leet", "13:37 – Elite-Stempler!", "Du hast um 13:37 gestempelt. Respekt.");
       else toast("Eingestempelt", `um ${hm(now)} Uhr. Viel Spaß beim „Arbeiten“.`);
     } else {
-      const dur = now - state.i;
-      state.c.push({ i: state.i, o: now, b: state.b, k: state.k ? 1 : 0 });
+      const dur = worked(now);
+      state.c.push({ i: state.i, o: now, w: dur, b: state.b, k: state.k || state.p ? 1 : 0 });
       state.c = state.c.slice(-6);
       const beers = state.b;
       const wasSick = !!state.k;
-      state.i = null; state.k = null; state.b = 0;
-      if (dur < 60000) egg("kurz", "Rekord!", "Kürzeste Schicht der Firmengeschichte. Die Personalabteilung ist beeindruckt.");
+      state.i = null; state.k = null; state.p = 0; state.b = 0;
+      if (dur < 60000 && !wasSick && now - state.c[state.c.length - 1].i < 60000) egg("kurz", "Rekord!", "Kürzeste Schicht der Firmengeschichte. Die Personalabteilung ist beeindruckt.");
       else if (wasSick) toast("Ausgestempelt", `Krank, aber ${beers} Bier geschafft. Erstaunliche Genesung.`);
       else toast("Feierabend!", `${hours(dur)} Std. „gearbeitet“, ${beers} Bier. Ab nach Hause.`);
       sfx.bell();
@@ -300,7 +308,8 @@
   function beerPlus() {
     state.b = Math.min(999, state.b + 1);
     sfx.beer();
-    bubbles(6 + Math.min(state.b, 20));
+    bubbles(14 + Math.min(state.b, 20));
+    cheers();
     save(); renderStatic();
     if (state.b === 10) egg("beer10", "Hopfen-Held!", "10 Bier. Die Stempeluhr hat jetzt auch einen sitzen.");
     else if (state.b === 20) toast("Prost × 20", "Ab hier zählt die Uhr nur noch aus Höflichkeit mit.");
@@ -320,13 +329,42 @@
     if (!state.k) {
       state.k = now;
       if (!state.i) state.i = now; // der Gölb läuft bis zum Ausstempeln
-      toast("Gölb geholt", "Du bist krank gemeldet. Bier zählen geht trotzdem.");
+      toast("Gölb geholt", "Du bist krank gemeldet. Die Arbeitszeit steht still, Bier zählen geht trotzdem.");
       if (state.b >= 3) egg("goelbbier", "Gute Besserung!", "Drei Bier auf dem Gölb. Medizinisch umstritten, aber gestempelt.");
     } else {
+      state.p += now - state.k;
       state.k = null;
-      toast("Wunderheilung", "Wieder gesund gemeldet. Die Uhr läuft weiter.");
+      toast("Wunderheilung", "Wieder gesund gemeldet. Die Arbeitszeit läuft weiter.");
     }
     save(); renderStatic(); render();
+  }
+
+  // Bier auf: Krug ploppt auf, goldenes Leuchten, ein Spruch
+  const CHEERS = ["Ahhh …", "Plopp! Läuft.", "Das tut gut.", "Prost!", "Herrlich.", "Jetzt geht's dir gut.", "Feierabend im Herzen.", "Zum Wohl!", "Hopfen und Malz, Gott erhalt's."];
+  const MUG = '<svg viewBox="0 0 120 140" width="120" height="140" aria-hidden="true">'
+    + '<path d="M86 52 Q112 52 112 80 Q112 108 86 108" fill="none" stroke="#e9e2cf" stroke-width="9" opacity=".9"/>'
+    + '<rect x="14" y="40" width="76" height="92" rx="9" fill="#f2b22a"/>'
+    + '<rect x="14" y="40" width="76" height="92" rx="9" fill="none" stroke="#fff6dc" stroke-width="5" opacity=".7"/>'
+    + '<rect x="24" y="52" width="9" height="66" rx="4" fill="#ffe7a1" opacity=".7"/>'
+    + '<g fill="#fffaf0"><circle cx="24" cy="38" r="15"/><circle cx="46" cy="30" r="18"/><circle cx="70" cy="33" r="16"/><circle cx="86" cy="42" r="10"/><circle cx="14" cy="46" r="8"/>'
+    + '<path class="drip" d="M80 46 Q84 62 80 70 Q76 62 80 46 Z"/></g>'
+    + '<g fill="#fff" opacity=".8"><circle cx="50" cy="90" r="2.5"/><circle cx="62" cy="104" r="2"/><circle cx="44" cy="116" r="3"/><circle cx="70" cy="76" r="2"/></g>'
+    + '</svg>';
+  let cheerTimer;
+  function cheers() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let box = document.querySelector(".cheers");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "cheers";
+      box.innerHTML = '<div class="cheers-glow"></div><div class="cheers-mug">' + MUG + '</div><div class="cheers-text"></div>';
+      document.body.append(box);
+    }
+    box.querySelector(".cheers-text").textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+    box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
+    document.body.classList.remove("happy"); void document.body.offsetWidth; document.body.classList.add("happy");
+    clearTimeout(cheerTimer);
+    cheerTimer = setTimeout(() => { box.classList.remove("on"); document.body.classList.remove("happy"); }, 1900);
   }
 
   function bubbles(n) {
@@ -334,7 +372,7 @@
     for (let i = 0; i < n; i++) {
       const b = document.createElement("span");
       b.className = "bubble";
-      const size = 5 + Math.random() * 12;
+      const size = 14 + Math.random() * 30;
       b.style.left = `${Math.random() * 100}vw`;
       b.style.width = b.style.height = `${size}px`;
       b.style.animationDuration = `${2 + Math.random() * 2.5}s`;
@@ -443,6 +481,93 @@
 
   // 5. Typenschild oben: Doppelklick zeigt die Seriennummer
   $("nameplate").addEventListener("dblclick", () => toast("Modell 3000", "Baujahr 1979. Letzte Wartung: nie. Letzte Beschwerde: heute."));
+
+  // ---------- Ab und zu passiert was ----------
+  // Zufällig fährt ein kleiner Panzer oder ein Öltanker von links nach rechts durch, oder es regnet Schrauben.
+  const TANK = '<svg viewBox="0 0 130 64" width="130" height="64" aria-hidden="true">'
+    + '<rect x="58" y="14" width="64" height="5" rx="2" fill="#3f4a2b"/>'
+    + '<path d="M38 22 Q40 10 58 9 L74 9 Q86 10 88 22 Z" fill="#5f6f3c"/>'
+    + '<rect x="56" y="5" width="10" height="5" rx="1.5" fill="#4b5730"/>'
+    + '<path d="M14 24 L104 24 L112 38 L6 38 Z" fill="#6b7c44"/>'
+    + '<path d="M14 24 L104 24 L106 28 L12 28 Z" fill="#7f9152"/>'
+    + '<circle cx="30" cy="30" r="2" fill="#4b5730"/><circle cx="84" cy="31" r="3" fill="#7a421c" opacity=".7"/>'
+    + '<rect x="4" y="38" width="112" height="20" rx="10" fill="#2e2f28"/>'
+    + '<g class="wheels" fill="#5d5f55" stroke="#1d1e19" stroke-width="2">'
+    + '<circle cx="15" cy="48" r="7"/><circle cx="35" cy="48" r="7"/><circle cx="55" cy="48" r="7"/><circle cx="75" cy="48" r="7"/><circle cx="95" cy="48" r="7"/><circle cx="108" cy="47" r="5"/></g>'
+    + '</svg>';
+  const SHIP = '<svg viewBox="0 0 230 90" width="230" height="90" aria-hidden="true">'
+    + '<rect x="30" y="8" width="14" height="22" fill="#b3261e"/><rect x="30" y="8" width="14" height="5" fill="#1b1714"/>'
+    + '<rect x="16" y="26" width="42" height="30" rx="2" fill="#f1ede2"/>'
+    + '<g fill="#2b4a63"><rect x="21" y="31" width="6" height="5"/><rect x="30" y="31" width="6" height="5"/><rect x="39" y="31" width="6" height="5"/><rect x="48" y="31" width="6" height="5"/>'
+    + '<rect x="21" y="41" width="6" height="5"/><rect x="30" y="41" width="6" height="5"/><rect x="39" y="41" width="6" height="5"/><rect x="48" y="41" width="6" height="5"/></g>'
+    + '<g stroke="#6b6658" stroke-width="2"><line x1="70" y1="50" x2="190" y2="50"/><line x1="90" y1="44" x2="90" y2="56"/><line x1="130" y1="44" x2="130" y2="56"/><line x1="170" y1="44" x2="170" y2="56"/></g>'
+    + '<path d="M2 56 L214 56 L228 60 L216 76 L12 76 Z" fill="#1d2226"/>'
+    + '<path d="M8 70 L220 70 L216 76 L12 76 Z" fill="#a3241b"/>'
+    + '<text x="120" y="66" font-size="8" font-weight="700" fill="#e9e2cf" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" letter-spacing="1">MS FEIERABEND · ÖL</text>'
+    + '<ellipse cx="150" cy="73" rx="8" ry="2" fill="#7a421c" opacity=".6"/>'
+    + '</svg>';
+  const SCREW = '<svg viewBox="0 0 14 34" width="14" height="34" aria-hidden="true">'
+    + '<path d="M1 3 Q7 -1 13 3 L13 7 L1 7 Z" fill="#b9b6aa"/><rect x="6" y="1.5" width="2" height="4" fill="#5b584f"/>'
+    + '<path d="M4 7 L10 7 L10 27 L7 33 L4 27 Z" fill="#9c998d"/>'
+    + '<g stroke="#5b584f" stroke-width="1.1"><line x1="4" y1="10" x2="10" y2="12"/><line x1="4" y1="14" x2="10" y2="16"/><line x1="4" y1="18" x2="10" y2="20"/><line x1="4" y1="22" x2="10" y2="24"/></g>'
+    + '</svg>';
+
+  function drive(svg, cls, seconds) {
+    const el = document.createElement("div");
+    el.className = "drive " + cls;
+    el.innerHTML = svg;
+    el.style.animationDuration = `${seconds}s`;
+    document.body.append(el);
+    setTimeout(() => el.remove(), seconds * 1000 + 300);
+    return el;
+  }
+  const happenings = {
+    tank() {
+      drive(TANK, "tank", 13);
+      const a = audio();
+      if (a) for (let i = 0; i < 10; i++) tone(a, 55 + Math.random() * 10, 0.25, 0.05, "sawtooth", i * 0.3);
+    },
+    tanker() {
+      const sea = document.createElement("div");
+      sea.className = "sea";
+      document.body.append(sea);
+      setTimeout(() => sea.remove(), 19500);
+      drive(SHIP, "ship", 19);
+      const a = audio();
+      if (a) { tone(a, 98, 1.4, 0.18, "sawtooth", 0.3); tone(a, 98, 1.4, 0.18, "sawtooth", 2.1); }
+    },
+    screws() {
+      const n = 26;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("div");
+        s.className = "screw";
+        s.innerHTML = SCREW;
+        s.style.left = `${Math.random() * 96}vw`;
+        s.style.animationDuration = `${1.6 + Math.random() * 1.6}s`;
+        s.style.animationDelay = `${Math.random() * 2.5}s`;
+        s.style.setProperty("--spin", `${(Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 720)}deg`);
+        document.body.append(s);
+        setTimeout(() => s.remove(), 6500);
+      }
+      const a = audio();
+      if (a) for (let i = 0; i < 14; i++) tone(a, 2200 + Math.random() * 2400, 0.08, 0.05, "triangle", 0.8 + Math.random() * 3);
+      toast("Schraubenregen", "Der Hausmeister sucht die schon seit 1979.");
+    },
+  };
+  const happenNames = Object.keys(happenings);
+  let lastHappening = "";
+  function happen(name) {
+    if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let pick = name;
+    while (!pick || pick === lastHappening) pick = happenNames[Math.floor(Math.random() * happenNames.length)];
+    lastHappening = pick;
+    happenings[pick]();
+  }
+  (function schedule(first) {
+    const wait = first ? 20000 + Math.random() * 25000 : 50000 + Math.random() * 70000;
+    setTimeout(() => { happen(); schedule(false); }, wait);
+  })(true);
+  window.azbs = { happen }; // zum Ausprobieren in der Konsole: azbs.happen("tanker")
 
   // ---------- Knöpfe ----------
   $("punch").addEventListener("click", punch);
