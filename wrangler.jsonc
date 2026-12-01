@@ -1,0 +1,17 @@
+{
+  // Arbeitszeitbetrugssimulator 3000 auf Cloudflare Workers (Repo DerxRote/Arbeitszeitbetrugsimulator).
+  // Nur statische Dateien aus public/, kein eigenes Server-Programm.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "stempeluhr",
+  "compatibility_date": "2026-10-28",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  // Nur die eigene Domain, keine öffentliche *.workers.dev-Adresse.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "stempeluhr.pfleger.work", "custom_domain": true }
+  ]
+}

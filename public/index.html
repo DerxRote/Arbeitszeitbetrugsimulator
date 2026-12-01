@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2622">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<title>Arbeitszeitbetrugssimulator 3000</title>
+<meta name="description" content="Eine alte, abgeranzte Stempeluhr mit Biercounter und Gölb. Nur zum Spaß.">
+<link rel="canonical" href="https://stempeluhr.pfleger.work/">
+<script src="/js/app.js" defer></script>
+</head>
+<body>
+<main class="stage">
+
+  <div class="wall-note" id="friday" hidden>Freitag ab eins<br>macht jeder seins!</div>
+
+  <div class="clock" id="clock">
+    <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+
+    <h1 class="nameplate" id="nameplate">
+      <span class="np-small">Arbeitszeitbetrugs&shy;simulator</span>
+      <span class="np-big">3000</span>
+    </h1>
+
+    <div class="dial-wrap" id="dialWrap" title="Gedrückt halten …">
+      <svg class="dial" id="dial" viewBox="0 0 200 200" role="img" aria-label="Uhr">
+        <defs>
+          <radialGradient id="paper" cx="45%" cy="40%" r="70%">
+            <stop offset="0" stop-color="#efe5c4"/>
+            <stop offset=".7" stop-color="#ddcd9f"/>
+            <stop offset="1" stop-color="#b9a674"/>
+          </radialGradient>
+          <radialGradient id="stain" cx="70%" cy="72%" r="30%">
+            <stop offset="0" stop-color="#8a6a2c" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#8a6a2c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glass" cx="35%" cy="25%" r="80%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+            <stop offset=".35" stop-color="#fff" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".18"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="#3a3430"/>
+        <circle cx="100" cy="100" r="90" fill="url(#paper)"/>
+        <circle cx="100" cy="100" r="90" fill="url(#stain)"/>
+        <g id="ticks"></g>
+        <text x="100" y="62" class="dial-brand">ZEITWERK</text>
+        <text x="100" y="72" class="dial-sub">AUGSBURG</text>
+        <text x="100" y="140" class="dial-sub" id="dialDate"></text>
+        <g id="handHour" class="hand"><path d="M97.6 104 L99 52 L101 52 L102.4 104 Z" fill="#1b1714"/></g>
+        <g id="handMin" class="hand"><path d="M98.4 106 L99.4 26 L100.6 26 L101.6 106 Z" fill="#1b1714"/></g>
+        <g id="handSec" class="hand sec"><path d="M99.5 118 L99.5 20 L100.5 20 L100.5 118 Z" fill="#a3241b"/><circle cx="100" cy="112" r="3.2" fill="#a3241b"/></g>
+        <circle cx="100" cy="100" r="4" fill="#1b1714"/>
+        <circle cx="100" cy="100" r="1.6" fill="#8b7d60"/>
+        <!-- gesprungenes Glas -->
+        <circle cx="100" cy="100" r="90" fill="url(#glass)"/>
+        <path class="crack" d="M146 38 L134 58 L138 63 L124 86 M134 58 L118 60 L106 54 M138 63 L152 74 L170 72"/>
+        <path class="crack thin" d="M124 86 L119 96 M118 60 L112 68"/>
+      </svg>
+    </div>
+
+    <div class="window" id="window">
+      <div class="win-label" id="winLabel">ARBEITSZEIT</div>
+      <div class="odo" id="timer" aria-live="off"></div>
+      <div class="win-status" id="status">AUSGESTEMPELT</div>
+      <div class="sick-stamp" id="sickStamp" hidden>KRANK<br>GEMELDET</div>
+    </div>
+
+    <div class="controls">
+      <div class="beer">
+        <div class="beer-label">BIER</div>
+        <div class="odo small" id="beerOdo"></div>
+        <div class="beer-btns">
+          <button class="knob minus" id="beerMinus" aria-label="Ein Bier weniger">−</button>
+          <button class="knob plus" id="beerPlus" aria-label="Ein Bier mehr">+ Prost</button>
+        </div>
+      </div>
+      <button class="goelb" id="goelb">
+        <span class="goelb-top">Gölb</span>
+        <span class="goelb-sub" id="goelbSub">holen</span>
+      </button>
+    </div>
+
+    <button class="punch" id="punch">
+      <span class="punch-face" id="punchLabel">Einstempeln</span>
+    </button>
+
+    <div class="maker" id="maker">Zeitwerk Augsburg · Bj. 1979 · Nr. 0815</div>
+
+    <div class="slot"><span></span></div>
+
+    <div class="sticker" aria-hidden="true">Nicht<br>treten!</div>
+    <div class="tape" aria-hidden="true"></div>
+
+    <div class="goelb-paper" id="goelbPaper" hidden>
+      <b>GÖLB</b>
+      <span>Arbeitsunfähig&shy;keits&shy;bescheinigung</span>
+      <span class="gp-line">seit: <i id="goelbSince"></i></span>
+      <span class="gp-line">Diagnose: akuter Arbeitsunwille</span>
+      <span class="gp-sign">gez. Dr. Hopfen</span>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="card-head">
+      <span>STEMPELKARTE</span>
+      <span>Name: <i>Dings, Kollege</i></span>
+    </div>
+    <table>
+      <thead><tr><th>Tag</th><th>Kommen</th><th>Gehen</th><th>Std.</th><th>Bier</th></tr></thead>
+      <tbody id="cardRows"></tbody>
+    </table>
+    <div class="card-stamp" id="cardStamp" hidden></div>
+  </div>
+
+  <p class="eggs" id="eggs">Ostereier gefunden: <b id="eggCount">0</b> von 8</p>
+  <button class="mute" id="mute" aria-label="Ton aus">Ton: an</button>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="boss" id="boss" hidden>
+  <div class="boss-bar">
+    <span class="boss-file">Quartalsbericht_Q3_final_v7_WIRKLICH_FINAL.xlsx</span>
+    <span class="boss-menu">Datei&nbsp;&nbsp;Start&nbsp;&nbsp;Einfügen&nbsp;&nbsp;Formeln&nbsp;&nbsp;Daten&nbsp;&nbsp;Überprüfen</span>
+  </div>
+  <div class="boss-formula"><b>fx</b> =SUMME(Synergien!B2:B48)*Motivation</div>
+  <div class="boss-grid" id="bossGrid"></div>
+</div>
+
+<footer class="foot">
+  <span>Nur Spaß, kein echtes Zeiterfassungssystem. © Christian Pfleger</span>
+  <nav><a href="https://pfleger.work">pfleger.work</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
+</footer>
+</body>
+</html>
