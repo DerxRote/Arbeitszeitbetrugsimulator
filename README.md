@@ -41,6 +41,6 @@ Ohne Zähler: Freitag ab 13 Uhr hängt ein Zettel an der Wand, nach 10 Stunden m
 
 ## Cloudflare einrichten (einmalig)
 
-Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `stempeluhr`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `azb.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
+Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `arbeitszeitbetrugsimulator`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `azb.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
 
 Lokal ansehen: `npm install`, dann `npx wrangler dev`.
