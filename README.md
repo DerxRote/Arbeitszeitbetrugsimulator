@@ -9,7 +9,8 @@ Eine alte, abgeranzte Stempeluhr für den Browser: https://azb.pfleger.work
 - Alles bleibt in einem Cookie (`azbs`) im Browser gespeichert, auch wenn der Browser zu ist, bis ausgestempelt wird.
 - Solange der Gölb aktiv ist, steht der Arbeitszeit-Zähler still.
 - Beim Bier: Krug ploppt auf, goldenes Leuchten, Blasen steigen.
-- Ab und zu fährt ein kleiner Panzer oder ein Öltanker durch, oder es regnet Schrauben (zum Ausprobieren in der Konsole: `azbs.happen("tank")`, `"tanker"`, `"screws"`).
+- **Thors heiliges Regio-Bier**: zählt als Bier, Blitz und Donner, dafür gibt's 1 Woche Gölb (läuft danach von selbst ab).
+- Alle 25 bis 55 Sekunden fährt ein kleiner Panzer oder ein Öltanker durch, oder es regnet Schrauben (zum Ausprobieren in der Konsole: `azbs.happen("tank")`, `"tanker"`, `"screws"`).
 - 8 Ostereier (Zähler unten auf der Seite).
 
 Nur Spaß, kein echtes Zeiterfassungssystem. Keine Werbung, kein Tracking, Schriften lokal.
@@ -41,6 +42,6 @@ Ohne Zähler: Freitag ab 13 Uhr hängt ein Zettel an der Wand, nach 10 Stunden m
 
 ## Cloudflare einrichten (einmalig)
 
-Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `stempeluhr`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `azb.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
+Workers & Pages → Create application → Import a repository → `Arbeitszeitbetrugsimulator`. Name `arbeitszeitbetrugsimulator`, Build-Befehl leer, Deploy-Befehl `npx wrangler deploy`. Die Domain `azb.pfleger.work` richtet `wrangler.jsonc` beim Deploy selbst ein.
 
 Lokal ansehen: `npm install`, dann `npx wrangler dev`.

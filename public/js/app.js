@@ -10,9 +10,9 @@
   const DAY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
   // ---------- Zustand ----------
-  // i = eingestempelt seit (ms), k = Gölb seit (ms), p = Gölb-Zeit vorher (ms, zählt nicht), b = Biere,
-  // c = Stempelkarte, e = gefundene Ostereier, m = Ton aus
-  let state = { i: null, k: null, p: 0, b: 0, c: [], e: [], m: 0 };
+  // i = eingestempelt seit (ms), k = Gölb seit (ms), u = Gölb gültig bis (ms, nur bei Thors Bier),
+  // p = Gölb-Zeit vorher (ms, zählt nicht), b = Biere, c = Stempelkarte, e = gefundene Ostereier, m = Ton aus
+  let state = { i: null, k: null, u: null, p: 0, b: 0, c: [], e: [], m: 0 };
 
   function load() {
     const raw = document.cookie.split("; ").find((c) => c.startsWith(COOKIE + "="));
@@ -22,6 +22,7 @@
       state = {
         i: typeof s.i === "number" ? s.i : null,
         k: typeof s.k === "number" ? s.k : null,
+        u: typeof s.u === "number" ? s.u : null,
         p: typeof s.p === "number" && s.p > 0 ? s.p : 0,
         b: Math.max(0, Math.min(999, s.b | 0)),
         c: Array.isArray(s.c) ? s.c.slice(-6) : [],
@@ -79,6 +80,7 @@
     paper() { const a = audio(); if (!a) return; for (let i = 0; i < 5; i++) noise(a, 0.05, 3000 + i * 400, 1, 0.25, "bandpass", i * 0.04); tone(a, 90, 0.15, 0.4, "sine", 0.2, 40); },
     bell() { const a = audio(); if (!a) return; [0, 0.18, 0.36].forEach((w) => { tone(a, 1320, 0.6, 0.12, "sine", w); tone(a, 1980, 0.4, 0.05, "sine", w); }); },
     clank() { const a = audio(); if (!a) return; tone(a, 210, 0.3, 0.35, "square", 0, 80); noise(a, 0.2, 900, 2, 0.4); },
+    thunder() { const a = audio(); if (!a) return; noise(a, 0.08, 3000, 0.5, 0.7, "highpass"); noise(a, 1.8, 120, 0.7, 1.2, "lowpass", 0.05); noise(a, 1.2, 70, 0.7, 0.9, "lowpass", 0.5); tone(a, 900, 0.07, 0.25, "sine", 0.9, 260); },
     fanfare() { const a = audio(); if (!a) return; [523, 659, 784, 1047].forEach((f, i) => tone(a, f, 0.25, 0.15, "square", i * 0.12)); },
   };
 
@@ -87,9 +89,20 @@
   const hm = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const dayLabel = (ts) => { const d = new Date(ts); return `${DAY[d.getDay()]} ${pad(d.getDate())}.`; };
   function hours(ms) { return (ms / 3600000).toFixed(2).replace(".", ","); }
+  // Thors Gölb läuft nach einer Woche von selbst ab
+  function expireGoelb(now) {
+    if (state.k && state.u && now >= state.u) {
+      state.p += state.u - state.k;
+      state.k = null; state.u = null;
+      save();
+      renderStatic();
+      toast("Gölb abgelaufen", "Thors Woche ist um. Die Arbeitszeit läuft wieder.");
+    }
+  }
   // Arbeitszeit ohne Gölb-Zeit: solange der Gölb aktiv ist, bleibt der Zähler stehen
   function worked(now) {
     if (!state.i) return 0;
+    expireGoelb(now);
     const sick = state.p + (state.k ? now - state.k : 0);
     return Math.max(0, now - state.i - sick);
   }
@@ -226,6 +239,9 @@
     $("goelbSub").textContent = state.k ? "wieder gesund" : "holen";
     $("goelbPaper").hidden = !state.k;
     if (state.k) $("goelbSince").textContent = `${dayLabel(state.k)} ${hm(state.k)} Uhr`;
+    $("goelbUntilLine").hidden = !state.u;
+    if (state.u) $("goelbUntil").textContent = `${dayLabel(state.u)}${pad(new Date(state.u).getMonth() + 1)}. ${hm(state.u)} Uhr`;
+    $("goelbDiag").textContent = state.u ? "Diagnose: Thors Segen (heilig)" : "Diagnose: akuter Arbeitsunwille";
     $("clock").classList.toggle("wobble", state.b >= 10);
     $("mute").textContent = state.m ? "Ton: aus" : "Ton: an";
     $("mute").setAttribute("aria-label", state.m ? "Ton an" : "Ton aus");
@@ -296,7 +312,7 @@
       state.c = state.c.slice(-6);
       const beers = state.b;
       const wasSick = !!state.k;
-      state.i = null; state.k = null; state.p = 0; state.b = 0;
+      state.i = null; state.k = null; state.u = null; state.p = 0; state.b = 0;
       if (dur < 60000 && !wasSick && now - state.c[state.c.length - 1].i < 60000) egg("kurz", "Rekord!", "Kürzeste Schicht der Firmengeschichte. Die Personalabteilung ist beeindruckt.");
       else if (wasSick) toast("Ausgestempelt", `Krank, aber ${beers} Bier geschafft. Erstaunliche Genesung.`);
       else toast("Feierabend!", `${hours(dur)} Std. „gearbeitet“, ${beers} Bier. Ab nach Hause.`);
@@ -333,10 +349,31 @@
       if (state.b >= 3) egg("goelbbier", "Gute Besserung!", "Drei Bier auf dem Gölb. Medizinisch umstritten, aber gestempelt.");
     } else {
       state.p += now - state.k;
-      state.k = null;
+      state.k = null; state.u = null;
       toast("Wunderheilung", "Wieder gesund gemeldet. Die Arbeitszeit läuft weiter.");
     }
     save(); renderStatic(); render();
+  }
+
+  // Thors heiliges Regio-Bier: zählt als Bier und bringt 1 Woche Gölb
+  function thor() {
+    const now = Date.now();
+    state.b = Math.min(999, state.b + 1);
+    if (!state.i) state.i = now;
+    if (!state.k) state.k = now;
+    state.u = now + 7 * 24 * 3600000;
+    save(); renderStatic(); render();
+    sfx.thunder();
+    bubbles(24);
+    const f = document.createElement("div");
+    f.className = "thor-flash";
+    f.innerHTML = '<svg viewBox="0 0 100 200" aria-hidden="true"><path d="M58 0 L22 96 L48 96 L30 200 L80 78 L52 78 L72 0 Z" fill="#fff6b0" stroke="#ffd23a" stroke-width="3"/></svg>';
+    document.body.append(f);
+    setTimeout(() => f.remove(), 1300);
+    $("clock").classList.remove("shake"); void $("clock").offsetWidth; $("clock").classList.add("shake");
+    toast("⚡ Thor segnet dich!", "Heiliges Regio-Bier getrunken. Dafür gibt's 1 Woche Gölb, bis " + dayLabel(state.u) + pad(new Date(state.u).getMonth() + 1) + ".", 5000);
+    if (state.b === 10) egg("beer10", "Hopfen-Held!", "10 Bier. Die Stempeluhr hat jetzt auch einen sitzen.");
+    if (state.b >= 3) setTimeout(() => egg("goelbbier", "Gute Besserung!", "Drei Bier auf dem Gölb. Medizinisch umstritten, aber gestempelt."), 5200);
   }
 
   // Bier auf: Krug ploppt auf, goldenes Leuchten, ein Spruch
@@ -551,9 +588,10 @@
       }
       const a = audio();
       if (a) for (let i = 0; i < 14; i++) tone(a, 2200 + Math.random() * 2400, 0.08, 0.05, "triangle", 0.8 + Math.random() * 3);
-      toast("Schraubenregen", "Der Hausmeister sucht die schon seit 1979.");
+      if (!screwToastShown) { screwToastShown = true; toast("Schraubenregen", "Der Hausmeister sucht die schon seit 1979."); }
     },
   };
+  let screwToastShown = false;
   const happenNames = Object.keys(happenings);
   let lastHappening = "";
   function happen(name) {
@@ -564,7 +602,8 @@
     happenings[pick]();
   }
   (function schedule(first) {
-    const wait = first ? 20000 + Math.random() * 25000 : 50000 + Math.random() * 70000;
+    // oft: erstes Mal nach 10–25 Sekunden, danach alle 25–55 Sekunden (immer unter einer Minute)
+    const wait = first ? 10000 + Math.random() * 15000 : 25000 + Math.random() * 30000;
     setTimeout(() => { happen(); schedule(false); }, wait);
   })(true);
   window.azbs = { happen }; // zum Ausprobieren in der Konsole: azbs.happen("tanker")
@@ -574,6 +613,7 @@
   $("beerPlus").addEventListener("click", beerPlus);
   $("beerMinus").addEventListener("click", beerMinus);
   $("goelb").addEventListener("click", goelb);
+  $("thor").addEventListener("click", thor);
   $("mute").addEventListener("click", () => { state.m = state.m ? 0 : 1; save(); renderStatic(); });
 
   // Wenn ein anderer Tab stempelt: beim Zurückkommen neu einlesen

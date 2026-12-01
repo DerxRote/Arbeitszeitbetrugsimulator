@@ -84,6 +84,11 @@
       </button>
     </div>
 
+    <button class="thor" id="thor">
+      <span class="thor-bolt" aria-hidden="true">⚡</span>
+      <span class="thor-text"><b>Thors heiliges Regio-Bier</b><small>Nebenwirkung: 1 Woche Gölb</small></span>
+    </button>
+
     <button class="punch" id="punch">
       <span class="punch-face" id="punchLabel">Einstempeln</span>
     </button>
@@ -99,7 +104,8 @@
       <b>GÖLB</b>
       <span>Arbeitsunfähig&shy;keits&shy;bescheinigung</span>
       <span class="gp-line">seit: <i id="goelbSince"></i></span>
-      <span class="gp-line">Diagnose: akuter Arbeitsunwille</span>
+      <span class="gp-line" id="goelbUntilLine" hidden>gültig bis: <i id="goelbUntil"></i></span>
+      <span class="gp-line" id="goelbDiag">Diagnose: akuter Arbeitsunwille</span>
       <span class="gp-sign">gez. Dr. Hopfen</span>
     </div>
   </div>
