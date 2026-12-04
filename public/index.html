@@ -110,17 +110,28 @@
     </div>
   </div>
 
-  <div class="card" id="card">
-    <div class="card-head">
-      <span>STEMPELKARTE</span>
-      <span>Name: <i>Dings, Kollege</i></span>
-    </div>
+  <section class="card" id="card" aria-label="Stempelkarte">
+    <header class="card-head">
+      <h2>Stempelkarte</h2>
+      <div class="card-meta">
+        <span>Name: <i>Dings, Kollege</i></span>
+        <span>Pers.-Nr. 0815 · <b id="cardWeek">KW</b></span>
+      </div>
+    </header>
     <table>
-      <thead><tr><th>Tag</th><th>Kommen</th><th>Gehen</th><th>Std.</th><th>Bier</th></tr></thead>
+      <thead>
+        <tr><th class="c-day">Tag</th><th>Kommen</th><th>Gehen</th><th class="c-num">Zeit</th><th class="c-num">Bier</th></tr>
+      </thead>
       <tbody id="cardRows"></tbody>
     </table>
+    <p class="card-empty" id="cardEmpty">Noch keine Schicht. Erst mal einstempeln.</p>
+    <footer class="card-sum" id="cardSum" hidden>
+      <span>Summe</span>
+      <span><b id="sumTime">0:00</b> Std.</span>
+      <span><b id="sumBeer">0</b> Bier</span>
+    </footer>
     <div class="card-stamp" id="cardStamp" hidden></div>
-  </div>
+  </section>
 
   <p class="eggs" id="eggs">Ostereier gefunden: <b id="eggCount">0</b> von 8</p>
   <button class="mute" id="mute" aria-label="Ton aus">Ton: an</button>
