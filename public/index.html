@@ -15,6 +15,12 @@
 <body>
 <main class="stage">
 
+  <nav class="theme-pick" aria-label="Aussehen">
+    <button data-t="n" aria-pressed="true">Werkhalle</button>
+    <button data-t="i" aria-pressed="false">☘ Irland</button>
+    <button data-t="f" aria-pressed="false">⚽ FCA</button>
+  </nav>
+
   <div class="wall-note" id="friday" hidden>Freitag ab eins<br>macht jeder seins!</div>
 
   <div class="clock" id="clock">
@@ -71,7 +77,7 @@
 
     <div class="controls">
       <div class="beer">
-        <div class="beer-label">BIER</div>
+        <div class="beer-label" id="beerLabel">BIER</div>
         <div class="odo small" id="beerOdo"></div>
         <div class="beer-btns">
           <button class="knob minus" id="beerMinus" aria-label="Ein Bier weniger">−</button>

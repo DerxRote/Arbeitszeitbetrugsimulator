@@ -11,6 +11,7 @@ Eine alte, abgeranzte Stempeluhr für den Browser: https://azb.pfleger.work
 - Beim Bier: Krug ploppt auf, goldenes Leuchten, Blasen steigen.
 - **Thors heiliges Regio-Bier**: zählt als Bier, Blitz und Donner, dafür gibt's 1 Woche Gölb (läuft danach von selbst ab).
 - Alle 25 bis 55 Sekunden fährt ein kleiner Panzer oder ein Öltanker durch, oder es regnet Schrauben (zum Ausprobieren in der Konsole: `azbs.happen("tank")`, `"tanker"`, `"screws"`).
+- **Aussehen** oben umschaltbar: Werkhalle, ☘ Irland (Landschaft, Guinness-Knopf, Klabautermann läuft durch, Kleeblatt-Regen) und ⚽ FCA (rot-grün-weiß, Fußballplatz, rollender Ball). Wird im Cookie gemerkt.
 - 8 Ostereier (Zähler unten auf der Seite).
 
 Nur Spaß, kein echtes Zeiterfassungssystem. Keine Werbung, kein Tracking, Schriften lokal.
