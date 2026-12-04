@@ -179,7 +179,8 @@
         // die 4 hängt etwas schief, wie bei alten Uhren
         const r = 66 + (n === 4 ? 2 : 0);
         t.setAttribute("x", 100 + r * Math.cos(a)); t.setAttribute("y", 100 + r * Math.sin(a));
-        t.setAttribute("class", "num");
+        t.setAttribute("class", "num deko");
+        t.dataset.n = n;
         if (n === 4) t.setAttribute("transform", `rotate(12 ${100 + r * Math.cos(a)} ${100 + r * Math.sin(a)})`);
         t.textContent = n;
         g.append(t);
@@ -714,6 +715,8 @@
     document.querySelectorAll(".theme-pick button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === state.t)));
     $("beerPlus").textContent = state.t === "i" ? "+ Guinness" : state.t === "f" ? "+ Stadionbier" : "+ Prost";
     $("beerLabel").textContent = state.t === "i" ? "PINTS" : "BIER";
+    // FCA: alle Deko-Zahlen werden 1907 (nicht Zeiten, nicht Bier)
+    document.querySelectorAll(".deko").forEach((el) => { el.textContent = state.t === "f" ? "1907" : el.dataset.n; });
   }
   document.querySelectorAll(".theme-pick button").forEach((b) => b.addEventListener("click", () => {
     if (state.t === b.dataset.t) return;

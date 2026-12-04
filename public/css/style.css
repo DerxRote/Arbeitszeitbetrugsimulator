@@ -763,21 +763,22 @@ body.theme-irland::before { background: url("data:image/svg+xml;utf8,<svg xmlns=
 /* ---------- FCA ---------- */
 body.theme-fca::before {
   background:
-    linear-gradient(180deg, #ba2025 0 12px, #fff 12px 24px, #1f7a3a 24px 36px, transparent 36px) top / 100% 36px no-repeat,
+    linear-gradient(180deg, #ba2025 0 12px, #1f7a3a 12px 24px, #fff 24px 36px, transparent 36px) top / 100% 36px no-repeat,
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900' viewBox='0 0 600 900'><g fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='5'><rect x='30' y='30' width='540' height='840'/><line x1='30' y1='450' x2='570' y2='450'/><circle cx='300' cy='450' r='90'/><rect x='140' y='30' width='320' height='150'/><rect x='220' y='30' width='160' height='60'/><path d='M230 180 A80 80 0 0 0 370 180'/><rect x='140' y='720' width='320' height='150'/><rect x='220' y='810' width='160' height='60'/><path d='M230 720 A80 80 0 0 1 370 720'/></g><circle cx='300' cy='450' r='6' fill='%23fff' fill-opacity='.8'/></svg>") center / min(100%, 700px) auto no-repeat,
     repeating-linear-gradient(180deg, #2f8f3c 0 70px, #287f34 70px 140px);
 }
 .theme-fca .stage { padding-top: 48px; }
+.theme-fca .dial .num { font-size: 9.5px; letter-spacing: -.2px; }
 .theme-fca .theme-pick button[aria-pressed="true"] { background: #fff; color: #ba2025; }
 .theme-fca .nameplate {
   color: #1b1714;
   text-shadow: none;
-  background: linear-gradient(180deg, #ba2025 0 30%, #f6f4ee 30% 70%, #1f7a3a 70%);
+  background: linear-gradient(180deg, #ba2025 0 30%, #1f7a3a 30% 70%, #f6f4ee 70%);
 }
 .theme-fca .nameplate .np-small { color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
 .theme-fca .clock::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; border-radius: 0 0 10px 10px;
-  background: linear-gradient(90deg, #ba2025 0 33.3%, #fff 33.3% 66.6%, #1f7a3a 66.6%);
+  background: linear-gradient(90deg, #ba2025 0 33.3%, #1f7a3a 33.3% 66.6%, #fff 66.6%);
   opacity: .9;
 }
 .theme-fca .knob.plus { color: #fff; background: linear-gradient(180deg, #d63a3e, #ba2025); box-shadow: 0 3px 0 #6e1215, 0 4px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .5); }
