@@ -706,3 +706,83 @@ body.happy .clock.wobble { animation: wobble 4s ease-in-out infinite; }
 .thor-flash svg { width: min(38vw, 180px); height: auto; filter: drop-shadow(0 0 24px #ffd23a); animation: bolt 1.3s ease-out forwards; }
 @keyframes flash { 0% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: .2; } 20% { opacity: .9; background: rgba(40, 50, 90, .6); } 100% { opacity: 0; background: rgba(40, 50, 90, 0); } }
 @keyframes bolt { 0% { transform: scale(1.4) translateY(-40px); } 20% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+
+/* ---------- Aussehen: Umschalter ---------- */
+.theme-pick {
+  display: flex; justify-content: center; gap: 6px;
+  margin: -12px auto 16px;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .35);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5);
+}
+.theme-pick button {
+  border: 0; border-radius: 999px;
+  padding: 6px 14px;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .04em;
+  color: #d9cfb8; background: transparent;
+}
+.theme-pick button[aria-pressed="true"] { color: #1d1a15; background: #e9dfc4; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body.theme-irland, body.theme-fca { background: #2c2a26; }
+
+/* ---------- Irland ---------- */
+body.theme-irland::before { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%237fb3d8'/><stop offset='.55' stop-color='%23cfe6f0'/><stop offset='1' stop-color='%23eef6e8'/></linearGradient></defs><rect width='1600' height='1000' fill='url(%23s)'/><circle cx='1260' cy='150' r='70' fill='%23fff6c8' opacity='.9'/><g fill='%23fff' opacity='.85'><ellipse cx='300' cy='160' rx='120' ry='34'/><ellipse cx='380' cy='140' rx='80' ry='36'/><ellipse cx='900' cy='110' rx='140' ry='30'/><ellipse cx='980' cy='96' rx='70' ry='28'/></g><path d='M0 520 Q250 400 520 470 T1040 440 T1600 470 V1000 H0 Z' fill='%238cc46a'/><path d='M0 600 Q300 500 640 580 T1300 560 T1600 590 V1000 H0 Z' fill='%235fae4a'/><g transform='translate(1080 520)'><rect x='0' y='20' width='90' height='50' fill='%23f4f1e6'/><path d='M-8 22 L45 -12 L98 22 Z' fill='%23c9a64a'/><rect x='38' y='40' width='16' height='30' fill='%233d6b8f'/><rect x='12' y='34' width='14' height='12' fill='%233d6b8f'/><rect x='64' y='34' width='14' height='12' fill='%233d6b8f'/></g><path d='M0 700 Q400 600 820 690 T1600 680 V1000 H0 Z' fill='%233f9a3b'/><path d='M0 690 Q400 590 820 680 T1600 670' fill='none' stroke='%239a9a8a' stroke-width='10' stroke-dasharray='16 6'/><path d='M0 820 Q500 740 1000 810 T1600 800 V1000 H0 Z' fill='%232c7f2e'/><path d='M0 810 Q500 730 1000 800 T1600 790' fill='none' stroke='%238a8a7a' stroke-width='12' stroke-dasharray='20 7'/></svg>") center bottom / cover no-repeat; }
+.theme-irland .theme-pick button[aria-pressed="true"] { background: #f3e6c4; }
+.theme-irland .nameplate { background: var(--noise), linear-gradient(170deg, #3f9a52, #1f6b33 55%, #17522a); color: #f3e6c4; text-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
+.theme-irland .knob.plus {
+  color: #f3e6c4;
+  background: linear-gradient(180deg, #f3e6c4 0 22%, #2a1810 22%, #140b07);
+  box-shadow: 0 3px 0 #000, 0 4px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .6);
+  text-shadow: 0 1px 0 #000;
+}
+.theme-irland .bubble { border-color: rgba(243, 230, 196, .9); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), rgba(243, 230, 196, .25) 50%, rgba(80, 50, 30, .1)); }
+.theme-irland .cheers-glow { background: radial-gradient(ellipse at 50% 55%, rgba(70, 180, 80, .4), rgba(70, 180, 80, .12) 45%, transparent 75%); }
+.theme-irland .cheers .mug-beer { fill: #1a0f0a; }
+.theme-irland .cheers .mug-shine { fill: #4a2c1c; }
+.theme-irland .cheers .mug-foam { fill: #f3e6c4; }
+.theme-irland .cheers-text { color: #e9ffd8; text-shadow: 0 2px 0 #1d5a24, 0 0 18px rgba(80, 200, 90, .8); }
+.theme-irland .eggs, .theme-irland .mute, .theme-irland .foot, .theme-fca .eggs, .theme-fca .foot { text-shadow: 0 1px 2px rgba(0, 0, 0, .8); color: #f3ecd8; }
+.theme-irland .foot a, .theme-fca .foot a { color: #f3ecd8; }
+.theme-irland .mute, .theme-fca .mute { background: rgba(0, 0, 0, .35); color: #f3ecd8; }
+.goblin svg .l1 { transform-origin: 30px 66px; animation: step .5s ease-in-out infinite alternate; }
+.goblin svg .l2 { transform-origin: 40px 66px; animation: step .5s ease-in-out infinite alternate-reverse; }
+.goblin svg { animation: hop .25s ease-in-out infinite alternate; }
+@keyframes step { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes hop { to { transform: translateY(-4px); } }
+.clover {
+  position: fixed; top: -50px; z-index: 14; pointer-events: none;
+  animation: cloverFall ease-in forwards;
+}
+@keyframes cloverFall {
+  50% { transform: translate(var(--sway, 20px), 55vh) rotate(calc(var(--spin, 360deg) / 2)); }
+  to { transform: translate(0, calc(100vh + 70px)) rotate(var(--spin, 360deg)); }
+}
+
+/* ---------- FCA ---------- */
+body.theme-fca::before {
+  background:
+    linear-gradient(180deg, #ba2025 0 12px, #fff 12px 24px, #1f7a3a 24px 36px, transparent 36px) top / 100% 36px no-repeat,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900' viewBox='0 0 600 900'><g fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='5'><rect x='30' y='30' width='540' height='840'/><line x1='30' y1='450' x2='570' y2='450'/><circle cx='300' cy='450' r='90'/><rect x='140' y='30' width='320' height='150'/><rect x='220' y='30' width='160' height='60'/><path d='M230 180 A80 80 0 0 0 370 180'/><rect x='140' y='720' width='320' height='150'/><rect x='220' y='810' width='160' height='60'/><path d='M230 720 A80 80 0 0 1 370 720'/></g><circle cx='300' cy='450' r='6' fill='%23fff' fill-opacity='.8'/></svg>") center / min(100%, 700px) auto no-repeat,
+    repeating-linear-gradient(180deg, #2f8f3c 0 70px, #287f34 70px 140px);
+}
+.theme-fca .stage { padding-top: 48px; }
+.theme-fca .theme-pick button[aria-pressed="true"] { background: #fff; color: #ba2025; }
+.theme-fca .nameplate {
+  color: #1b1714;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ba2025 0 30%, #f6f4ee 30% 70%, #1f7a3a 70%);
+}
+.theme-fca .nameplate .np-small { color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
+.theme-fca .clock::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; border-radius: 0 0 10px 10px;
+  background: linear-gradient(90deg, #ba2025 0 33.3%, #fff 33.3% 66.6%, #1f7a3a 66.6%);
+  opacity: .9;
+}
+.theme-fca .knob.plus { color: #fff; background: linear-gradient(180deg, #d63a3e, #ba2025); box-shadow: 0 3px 0 #6e1215, 0 4px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.theme-fca .cheers-glow { background: radial-gradient(ellipse at 50% 55%, rgba(220, 40, 45, .35), rgba(40, 140, 70, .15) 45%, transparent 75%); }
+.theme-fca .cheers-text { color: #fff; text-shadow: 0 2px 0 #ba2025, 0 0 18px rgba(40, 160, 80, .8); }
+.ball { bottom: 10px; }
+.ball svg { animation: roll 7s linear forwards; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .45)); }
+@keyframes roll { to { transform: rotate(1440deg); } }

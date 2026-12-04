@@ -12,7 +12,7 @@
   // ---------- Zustand ----------
   // i = eingestempelt seit (ms), k = Gölb seit (ms), u = Gölb gültig bis (ms, nur bei Thors Bier),
   // p = Gölb-Zeit vorher (ms, zählt nicht), b = Biere, c = Stempelkarte, e = gefundene Ostereier, m = Ton aus
-  let state = { i: null, k: null, u: null, p: 0, b: 0, c: [], e: [], m: 0 };
+  let state = { i: null, k: null, u: null, p: 0, b: 0, c: [], e: [], m: 0, t: "n" }; // t = Aussehen: n normal, i Irland, f FCA
 
   function load() {
     const raw = document.cookie.split("; ").find((c) => c.startsWith(COOKIE + "="));
@@ -28,6 +28,7 @@
         c: Array.isArray(s.c) ? s.c.slice(-6) : [],
         e: Array.isArray(s.e) ? s.e.filter((x) => EGGS.includes(x)) : [],
         m: s.m ? 1 : 0,
+        t: ["n", "i", "f"].includes(s.t) ? s.t : "n",
       };
     } catch { /* kaputtes Cookie: von vorn */ }
   }
@@ -245,6 +246,7 @@
     $("goelbDiag").textContent = state.u ? "Diagnose: Thors Segen (heilig)" : "Diagnose: akuter Arbeitsunwille";
     $("clock").classList.toggle("wobble", state.b >= 10);
     $("mute").textContent = state.m ? "Ton: aus" : "Ton: an";
+    renderTheme();
     $("mute").setAttribute("aria-label", state.m ? "Ton an" : "Ton aus");
     renderCard();
   }
@@ -412,12 +414,14 @@
 
   // Bier auf: Krug ploppt auf, goldenes Leuchten, ein Spruch
   const CHEERS = ["Ahhh …", "Plopp! Läuft.", "Das tut gut.", "Prost!", "Herrlich.", "Jetzt geht's dir gut.", "Feierabend im Herzen.", "Zum Wohl!", "Hopfen und Malz, Gott erhalt's."];
+  const CHEERS_IRL = ["Sláinte!", "Ahhh … schwarz wie die Nacht.", "Ein Pint Glück.", "Das Kleeblatt dankt.", "Cheers, Paddy!"];
+  const CHEERS_FCA = ["Prost, Augschburg!", "Stadionbier!", "Toooor!", "Halbzeitbier!", "Auf geht's!"];
   const MUG = '<svg viewBox="0 0 120 140" width="120" height="140" aria-hidden="true">'
     + '<path d="M86 52 Q112 52 112 80 Q112 108 86 108" fill="none" stroke="#e9e2cf" stroke-width="9" opacity=".9"/>'
-    + '<rect x="14" y="40" width="76" height="92" rx="9" fill="#f2b22a"/>'
+    + '<rect class="mug-beer" x="14" y="40" width="76" height="92" rx="9" fill="#f2b22a"/>'
     + '<rect x="14" y="40" width="76" height="92" rx="9" fill="none" stroke="#fff6dc" stroke-width="5" opacity=".7"/>'
-    + '<rect x="24" y="52" width="9" height="66" rx="4" fill="#ffe7a1" opacity=".7"/>'
-    + '<g fill="#fffaf0"><circle cx="24" cy="38" r="15"/><circle cx="46" cy="30" r="18"/><circle cx="70" cy="33" r="16"/><circle cx="86" cy="42" r="10"/><circle cx="14" cy="46" r="8"/>'
+    + '<rect class="mug-shine" x="24" y="52" width="9" height="66" rx="4" fill="#ffe7a1" opacity=".7"/>'
+    + '<g class="mug-foam" fill="#fffaf0"><circle cx="24" cy="38" r="15"/><circle cx="46" cy="30" r="18"/><circle cx="70" cy="33" r="16"/><circle cx="86" cy="42" r="10"/><circle cx="14" cy="46" r="8"/>'
     + '<path class="drip" d="M80 46 Q84 62 80 70 Q76 62 80 46 Z"/></g>'
     + '<g fill="#fff" opacity=".8"><circle cx="50" cy="90" r="2.5"/><circle cx="62" cy="104" r="2"/><circle cx="44" cy="116" r="3"/><circle cx="70" cy="76" r="2"/></g>'
     + '</svg>';
@@ -431,7 +435,8 @@
       box.innerHTML = '<div class="cheers-glow"></div><div class="cheers-mug">' + MUG + '</div><div class="cheers-text"></div>';
       document.body.append(box);
     }
-    box.querySelector(".cheers-text").textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+    const lines = state.t === "i" ? CHEERS_IRL : state.t === "f" ? CHEERS_FCA : CHEERS;
+    box.querySelector(".cheers-text").textContent = lines[Math.floor(Math.random() * lines.length)];
     box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
     document.body.classList.remove("happy"); void document.body.offsetWidth; document.body.classList.add("happy");
     clearTimeout(cheerTimer);
@@ -625,13 +630,73 @@
       if (!screwToastShown) { screwToastShown = true; toast("Schraubenregen", "Der Hausmeister sucht die schon seit 1979."); }
     },
   };
+  // Irland: Klabautermann läuft durch, es regnen Kleeblätter. FCA: ein Ball rollt durch.
+  const GOBLIN = '<svg viewBox="0 0 70 96" width="70" height="96" aria-hidden="true">'
+    + '<g class="leg l1"><rect x="26" y="66" width="7" height="20" rx="3" fill="#2f5d2a"/><ellipse cx="31" cy="88" rx="8" ry="4.5" fill="#4a2a14"/></g>'
+    + '<g class="leg l2"><rect x="37" y="66" width="7" height="20" rx="3" fill="#264d22"/><ellipse cx="43" cy="88" rx="8" ry="4.5" fill="#3d2210"/></g>'
+    + '<path d="M20 46 Q35 38 50 46 L52 70 Q35 75 18 70 Z" fill="#2f7a35"/>'
+    + '<rect x="18" y="62" width="34" height="5" fill="#3b2412"/><rect x="31" y="61" width="8" height="7" rx="1" fill="#e9c23b"/>'
+    + '<g class="arm"><path d="M50 48 Q60 54 58 64" stroke="#2f7a35" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    + '<rect x="53" y="58" width="11" height="14" rx="2" fill="#1a0f0a"/><rect x="53" y="57" width="11" height="4" rx="1.5" fill="#f3e6c4"/></g>'
+    + '<circle cx="35" cy="34" r="12" fill="#f2c8a0"/>'
+    + '<path d="M22 34 Q20 52 35 56 Q50 52 48 34 Q44 44 35 44 Q26 44 22 34 Z" fill="#d2531c"/>'
+    + '<circle cx="23" cy="30" r="5" fill="#d2531c"/><circle cx="47" cy="30" r="5" fill="#d2531c"/>'
+    + '<circle cx="31" cy="33" r="1.6" fill="#1b1714"/><circle cx="39" cy="33" r="1.6" fill="#1b1714"/><circle cx="35" cy="37" r="2.2" fill="#e49a7a"/>'
+    + '<rect x="18" y="22" width="34" height="4" rx="2" fill="#1f5a24"/>'
+    + '<path d="M24 23 L26 4 L44 4 L46 23 Z" fill="#2f7a35"/><rect x="25" y="17" width="20" height="4" fill="#1b1714"/><rect x="31" y="16" width="8" height="6" fill="none" stroke="#e9c23b" stroke-width="1.6"/>'
+    + '</svg>';
+  const CLOVER = '<svg viewBox="0 0 40 46" width="30" height="35" aria-hidden="true"><g fill="#2f9a3e" stroke="#1d6b28" stroke-width="1">'
+    + '<path d="M20 20 C10 18 6 4 14 4 C18 4 20 8 20 12 C20 8 22 4 26 4 C34 4 30 18 20 20 Z"/>'
+    + '<path d="M20 20 C30 18 34 30 26 34 C22 36 20 32 20 28 C20 32 18 36 14 34 C6 30 10 18 20 20 Z"/>'
+    + '<path d="M20 20 C18 10 4 6 4 14 C4 18 8 20 12 20 C8 20 4 22 4 26 C4 34 18 30 20 20 Z"/>'
+    + '<path d="M20 20 C22 10 36 6 36 14 C36 18 32 20 28 20 C32 20 36 22 36 26 C36 34 22 30 20 20 Z"/></g>'
+    + '<path d="M20 22 Q22 34 28 44" stroke="#1d6b28" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+  const BALL = '<svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#fff" stroke="#222" stroke-width="2"/>'
+    + '<path d="M30 18 L41 26 L37 39 L23 39 L19 26 Z" fill="#222"/>'
+    + '<g fill="#222"><path d="M30 2 L37 7 L30 12 L23 7 Z"/><path d="M55 22 L57 31 L50 33 L47 26 Z"/><path d="M5 22 L13 26 L10 33 L3 31 Z"/><path d="M44 51 L37 56 L35 49 L42 45 Z"/><path d="M16 51 L18 45 L25 49 L23 56 Z"/></g>'
+    + '<g stroke="#222" stroke-width="1.5"><line x1="30" y1="12" x2="30" y2="18"/><line x1="47" y1="26" x2="41" y2="26"/><line x1="13" y1="26" x2="19" y2="26"/><line x1="40" y1="46" x2="37" y2="39"/><line x1="20" y1="46" x2="23" y2="39"/></g></svg>';
+  function rain(svg, cls, n, ms) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = cls;
+      s.innerHTML = svg;
+      s.style.left = `${Math.random() * 96}vw`;
+      s.style.animationDuration = `${2 + Math.random() * 2.2}s`;
+      s.style.animationDelay = `${Math.random() * 2.5}s`;
+      s.style.setProperty("--spin", `${(Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 540)}deg`);
+      s.style.setProperty("--sway", `${(Math.random() * 80 - 40).toFixed(0)}px`);
+      document.body.append(s);
+      setTimeout(() => s.remove(), ms);
+    }
+  }
+  const once = {};
+  function firstToast(key, title, text) { if (!once[key]) { once[key] = true; toast(title, text); } }
+  Object.assign(happenings, {
+    goblin() {
+      drive(GOBLIN, "goblin", 16);
+      const a = audio();
+      if (a) [0, 0.25, 0.5, 0.75, 1.25, 1.5].forEach((w, i) => tone(a, [784, 880, 988, 880, 784, 659][i], 0.2, 0.06, "triangle", w));
+      firstToast("goblin", "Ein Klabautermann!", "Rote Haare, grüner Hut, ein Pint in der Hand. Nicht anfassen, der beißt.");
+    },
+    clovers() {
+      rain(CLOVER, "clover", 30, 7000);
+      firstToast("clover", "Kleeblattregen", "Vierblättrig, alle. Heute ist dein Glückstag.");
+    },
+    ball() {
+      drive(BALL, "ball", 7);
+      const a = audio();
+      if (a) { noise(a, 0.08, 400, 1, 0.6, "bandpass", 0.1); noise(a, 1.6, 900, 0.4, 0.15, "bandpass", 0.2); }
+      firstToast("ball", "Flanke!", "Der Ball rollt durch. Kopfball verpasst, weil du gerade „arbeitest“.");
+    },
+  });
+  const POOLS = { n: ["tank", "tanker", "screws"], i: ["goblin", "clovers", "goblin", "clovers", "tanker"], f: ["ball", "ball", "tank", "screws"] };
   let screwToastShown = false;
-  const happenNames = Object.keys(happenings);
   let lastHappening = "";
   function happen(name) {
     if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let pick = name;
-    while (!pick || pick === lastHappening) pick = happenNames[Math.floor(Math.random() * happenNames.length)];
+    const pool = POOLS[state.t] || POOLS.n;
+    while (!pick || pick === lastHappening) pick = pool[Math.floor(Math.random() * pool.length)];
     lastHappening = pick;
     happenings[pick]();
   }
@@ -641,6 +706,25 @@
     setTimeout(() => { happen(); schedule(false); }, wait);
   })(true);
   window.azbs = { happen }; // zum Ausprobieren in der Konsole: azbs.happen("tanker")
+
+  // ---------- Aussehen: Normal, Irland, FCA ----------
+  function renderTheme() {
+    document.body.classList.toggle("theme-irland", state.t === "i");
+    document.body.classList.toggle("theme-fca", state.t === "f");
+    document.querySelectorAll(".theme-pick button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === state.t)));
+    $("beerPlus").textContent = state.t === "i" ? "+ Guinness" : state.t === "f" ? "+ Stadionbier" : "+ Prost";
+    $("beerLabel").textContent = state.t === "i" ? "PINTS" : "BIER";
+  }
+  document.querySelectorAll(".theme-pick button").forEach((b) => b.addEventListener("click", () => {
+    if (state.t === b.dataset.t) return;
+    state.t = b.dataset.t;
+    save(); renderStatic();
+    sfx.clank();
+    lastHappening = "";
+    if (state.t === "i") { happen("clovers"); toast("Willkommen in Irland", "Grüne Hügel, schwarzes Bier, und irgendwo läuft ein Klabautermann rum."); }
+    else if (state.t === "f") { happen("ball"); toast("FCA-Modus", "Rot, Grün, Weiß. Heute wird nicht gearbeitet, heute ist Spieltag."); }
+    else toast("Normal", "Zurück in der Werkhalle.");
+  }));
 
   // ---------- Knöpfe ----------
   $("punch").addEventListener("click", punch);
