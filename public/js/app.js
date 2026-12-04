@@ -207,6 +207,7 @@
 
     const win = $("window");
     let elapsed = worked(now);
+    tickCard(now);
     let h = Math.floor(elapsed / 3600000);
     if (h > 99) h = 99;
     const str = `${pad(h)}:${pad(Math.floor(elapsed / 60000) % 60)}:${pad(Math.floor(elapsed / 1000) % 60)}`;
@@ -248,44 +249,77 @@
     renderCard();
   }
 
-  function cell(text, cls) {
-    const td = document.createElement("td");
-    if (cls) td.className = cls;
+  // Stempelkarte: eine Zeile pro Schicht, die laufende Schicht oben hervorgehoben
+  const hmm = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}:${pad(m % 60)}`; };
+  function isoWeek(ts) {
+    const d = new Date(ts); d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    const w1 = new Date(d.getFullYear(), 0, 4);
+    return 1 + Math.round(((d - w1) / 86400000 - 3 + ((w1.getDay() + 6) % 7)) / 7);
+  }
+  function td(cls, ...parts) {
+    const el = document.createElement("td");
+    if (cls) el.className = cls;
+    parts.forEach((p) => el.append(p));
+    return el;
+  }
+  function ink(text, cls) {
     const s = document.createElement("span");
+    s.className = "ink" + (cls ? " " + cls : "");
     s.textContent = text;
-    // alte Stempelfarbe: mal etwas verrutscht, mal verschmiert
-    if (Math.random() < 0.3) s.className = "smudge";
-    s.style.transform = `translateY(${(Math.random() * 2 - 1).toFixed(1)}px) rotate(${(Math.random() * 2 - 1).toFixed(1)}deg)`;
-    td.append(s);
-    return td;
+    // alte Stempelfarbe: ganz leicht verrutscht, aber gut lesbar
+    s.style.transform = `rotate(${(Math.random() * 1.2 - 0.6).toFixed(2)}deg)`;
+    return s;
+  }
+  function tag(text, cls) {
+    const s = document.createElement("span");
+    s.className = "tag " + cls;
+    s.textContent = text;
+    return s;
   }
   function renderCard() {
+    const now = Date.now();
+    if (state.k && state.u && now >= state.u) { expireGoelb(now); return; } // baut die Karte danach selbst neu
     const body = $("cardRows");
     body.replaceChildren();
-    const rows = state.c.map((r) => ({ ...r }));
-    if (state.i) rows.push({ i: state.i, o: null, b: state.b, k: state.k ? 1 : 0 });
-    const shown = rows.slice(-5);
+    const rows = state.c.map((r) => ({ ...r, w: typeof r.w === "number" ? r.w : r.o - r.i }));
+    if (state.i) rows.push({ i: state.i, o: null, w: worked(now), b: state.b, k: state.k ? 1 : 0, live: 1 });
+    const shown = rows.slice(-6).reverse(); // neueste oben
     shown.forEach((r) => {
+      const d = new Date(r.i);
       const tr = document.createElement("tr");
+      if (r.live) tr.className = "live";
+      const day = document.createElement("span");
+      day.className = "day";
+      day.append(ink(DAY[d.getDay()], "dow"), ink(`${pad(d.getDate())}.${pad(d.getMonth() + 1)}.`, "date"));
+      const time = ink(hmm(r.w), "num");
+      if (r.live) time.id = "liveTime";
+      const out = r.o ? ink(hm(r.o)) : tag(r.k ? "krank" : "läuft", r.k ? "sick" : "run");
       tr.append(
-        cell(dayLabel(r.i)),
-        cell(hm(r.i)),
-        cell(r.o ? hm(r.o) : "", ""),
-        cell(r.o ? hours(typeof r.w === "number" ? r.w : r.o - r.i) + (r.k ? " K" : "") : "", r.k ? "k" : ""),
-        cell(String(r.b)),
+        td("c-day", day),
+        td("", ink(hm(r.i))),
+        td("", out),
+        td("c-num", time, ...(r.k ? [tag("Gölb", "sick")] : [])),
+        td("c-num", ink(String(r.b), "num")),
       );
       body.append(tr);
     });
-    for (let n = shown.length; n < 5; n++) {
-      const tr = document.createElement("tr");
-      tr.className = "empty";
-      tr.innerHTML = "<td></td><td></td><td></td><td></td><td></td>";
-      body.append(tr);
-    }
+    $("cardEmpty").hidden = shown.length > 0;
+    $("cardSum").hidden = shown.length === 0;
+    $("sumTime").textContent = hmm(shown.reduce((t, r) => t + r.w, 0));
+    $("sumBeer").textContent = shown.reduce((t, r) => t + r.b, 0);
+    $("cardWeek").textContent = "KW " + isoWeek(now);
     const stamp = $("cardStamp");
     const goelbBier = state.k && state.b >= 3;
     stamp.hidden = !goelbBier;
     if (goelbBier) stamp.textContent = "Gute Besserung · Prost";
+  }
+  // laufende Schicht und Summe jede Sekunde nachziehen, ohne die Karte neu zu bauen
+  function tickCard(now) {
+    const el = $("liveTime");
+    if (!el || !state.i) return;
+    const t = hmm(worked(now));
+    if (el.textContent !== t) renderCard();
   }
 
   function punchAnim() {

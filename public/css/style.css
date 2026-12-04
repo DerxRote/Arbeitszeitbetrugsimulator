@@ -294,7 +294,7 @@ a { color: var(--yellow); }
 
 .slot {
   margin: 18px auto 0;
-  width: 78%;
+  width: 100%;
   height: 14px;
   border-radius: 7px;
   background: linear-gradient(180deg, #0b0a09, #2b2824);
@@ -383,47 +383,93 @@ a { color: var(--yellow); }
 .card {
   position: relative;
   z-index: 2;
-  width: 76%;
+  width: calc(100% - 44px - 10px); /* etwas schmaler als der Schlitz */
   margin: -41px auto 0;
-  padding: 10px 10px 14px;
+  padding: 16px 16px 18px;
   color: #2a2418;
   background:
     var(--noise-light),
-    radial-gradient(ellipse 30% 20% at 80% 85%, rgba(150, 110, 40, .25), transparent 70%),
-    linear-gradient(180deg, #f1e8cf, #e3d5ae);
-  box-shadow: 0 10px 18px rgba(0, 0, 0, .45);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 3% 100%, 0 97%);
-  font-size: 11px;
+    radial-gradient(ellipse 30% 20% at 85% 92%, rgba(150, 110, 40, .22), transparent 70%),
+    linear-gradient(180deg, #f4ecd6, #e6d9b6);
+  box-shadow: 0 12px 22px rgba(0, 0, 0, .45);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 2.5% 100%, 0 98%);
+  font-size: 15px;
   transition: transform .25s;
 }
 .card.punched { animation: cardPunch .5s ease-in-out; }
 @keyframes cardPunch { 40% { transform: translateY(-46px); } }
 .card-head {
-  display: flex; justify-content: space-between; gap: 8px;
-  padding-bottom: 6px; margin-bottom: 4px;
-  border-bottom: 2px solid #8a2a20;
-  font-family: var(--font-display); font-weight: 700; letter-spacing: .1em; font-size: 13px;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+  padding-bottom: 8px; margin-bottom: 2px;
+  border-bottom: 3px double #8a2a20;
 }
-.card-head i { font-family: var(--font-body); font-weight: 400; letter-spacing: 0; font-size: 11px; }
+.card-head h2 {
+  margin: 0;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 24px; line-height: 1; letter-spacing: .1em; text-transform: uppercase;
+  color: #8a2a20;
+}
+.card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; color: #5a4c33; text-align: right; }
+.card-meta i { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; font-style: normal; color: #1b2f80; font-size: 13px; }
+.card-meta b { color: #8a2a20; white-space: nowrap; }
+.card-meta span { white-space: nowrap; }
 .card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.card th { font-family: var(--font-display); font-weight: 600; letter-spacing: .08em; text-align: left; color: #8a2a20; padding: 3px 2px; font-size: 12px; }
+.card th {
+  padding: 8px 4px 6px;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .08em;
+  text-transform: uppercase; text-align: left; color: #8a2a20;
+  border-bottom: 1.5px solid rgba(138, 42, 32, .55);
+}
+.card th.c-day { width: 22%; }
+.card .c-num { text-align: right; }
 .card td {
-  padding: 4px 2px;
-  border-top: 1px solid rgba(138, 42, 32, .3);
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(138, 42, 32, .22);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.card tbody tr:nth-child(even) td { background: rgba(138, 42, 32, .045); }
+.card tbody tr.live td { background: rgba(242, 196, 24, .22); }
+.card tbody tr.live td:first-child { box-shadow: inset 4px 0 0 #c99a00; }
+.card .ink {
+  display: inline-block;
   font-family: "Courier New", ui-monospace, monospace;
   font-weight: 700;
+  font-size: 16px;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
+  letter-spacing: -.02em;
 }
-.card td span { display: inline-block; opacity: .85; }
-.card td span.smudge { filter: blur(.4px); opacity: .7; }
-.card td.k { color: #b3261e; }
-.card .empty td { height: 22px; }
+.card .day { display: flex; flex-direction: column; line-height: 1.1; }
+.card .day .dow { font-size: 13px; color: #6b5a8c; }
+.card .day .date { font-size: 15px; }
+.card .num { font-size: 17px; }
+.card .tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+}
+.card .tag.run { color: #1f5a24; background: rgba(76, 154, 80, .22); }
+.card .tag.run::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #2f8a35; vertical-align: 1px; animation: blink 1.2s steps(2) infinite; }
+.card .tag.sick { color: #5a4300; background: #f6d94a; }
+.card .c-num .tag.sick { display: block; width: fit-content; margin: 3px 0 0 auto; font-size: 11px; padding: 1px 6px; }
+.card-empty { margin: 14px 2px 4px; color: #6d5f45; font-style: italic; text-align: center; }
+.card-sum {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: baseline;
+  margin-top: 4px;
+  padding: 10px 4px 0;
+  border-top: 3px double #8a2a20;
+  font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #8a2a20;
+}
+.card-sum b { font-family: "Courier New", ui-monospace, monospace; font-size: 18px; color: var(--ink); letter-spacing: 0; }
 .card-stamp {
   position: absolute;
-  right: 10px; bottom: 14px;
+  right: 14px; bottom: 52px;
   rotate: -12deg;
+  opacity: .9;
   padding: 4px 8px;
   font-family: var(--font-display);
   font-weight: 700;
@@ -544,6 +590,13 @@ a { color: var(--yellow); }
   .goelb { width: 92px; }
   .goelb-paper { width: 132px; right: -6px; }
   .sticker { left: -6px; }
+  .stage { padding-left: 12px; padding-right: 12px; }
+  .card { width: calc(100% - 28px - 8px); padding: 14px 10px 16px; }
+  .card .ink { font-size: 15px; }
+  .card .num { font-size: 16px; }
+  .card th { font-size: 12.5px; padding-left: 3px; padding-right: 3px; }
+  .card td { padding-left: 3px; padding-right: 3px; }
+  .card-head h2 { font-size: 21px; }
 }
 
 /* Ab und zu: Panzer, Öltanker, Schraubenregen */
