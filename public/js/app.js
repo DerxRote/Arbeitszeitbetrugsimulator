@@ -690,7 +690,92 @@
       firstToast("ball", "Flanke!", "Der Ball rollt durch. Kopfball verpasst, weil du gerade „arbeitest“.");
     },
   });
-  const POOLS = { n: ["tank", "tanker", "screws"], i: ["goblin", "clovers", "goblin", "clovers", "tanker"], f: ["ball", "ball", "tank", "screws"] };
+  // Drohnenabwehr: ein Flak-Laster fährt rein und holt Bierdrohnen vom Himmel. Aus jeder Drohne spritzt Bier.
+  const FLAK = '<svg viewBox="0 0 130 74" width="130" height="74" aria-hidden="true">'
+    + '<g class="barrel"><rect x="80" y="23" width="44" height="3.2" rx="1" fill="#2e3324"/><rect x="80" y="28" width="44" height="3.2" rx="1" fill="#2e3324"/>'
+    + '<rect x="119" y="22" width="6" height="10.4" rx="1" fill="#1d2017"/></g>'
+    + '<path d="M66 40 L70 22 Q78 16 90 22 L92 40 Z" fill="#5a6838"/><circle cx="80" cy="28" r="6" fill="#4b5730"/>'
+    + '<rect x="40" y="38" width="80" height="14" rx="2" fill="#6b7c44"/><rect x="40" y="38" width="80" height="3" fill="#7f9152"/>'
+    + '<text x="80" y="49" font-size="6.5" font-weight="700" fill="#e9e2cf" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" letter-spacing=".6">DROHNENABWEHR</text>'
+    + '<path d="M6 30 L30 30 L38 40 L38 52 L4 52 Z" fill="#6b7c44"/><path d="M12 33 L28 33 L33 40 L12 40 Z" fill="#a9c1c9"/>'
+    + '<rect x="2" y="50" width="122" height="7" rx="2" fill="#3f4a2b"/>'
+    + '<g fill="#2b2b26" stroke="#141411" stroke-width="2"><circle cx="18" cy="60" r="9"/><circle cx="84" cy="60" r="9"/><circle cx="106" cy="60" r="9"/></g>'
+    + '<g fill="#6e6f66"><circle cx="18" cy="60" r="3"/><circle cx="84" cy="60" r="3"/><circle cx="106" cy="60" r="3"/></g>'
+    + '</svg>';
+  const DRONE = '<svg viewBox="0 0 90 58" width="90" height="58" aria-hidden="true">'
+    + '<g class="rotor"><ellipse cx="14" cy="8" rx="13" ry="2.2" fill="#2a2a2a" opacity=".55"/><ellipse cx="76" cy="8" rx="13" ry="2.2" fill="#2a2a2a" opacity=".55"/></g>'
+    + '<g fill="#3a3d42"><rect x="12.5" y="8" width="3" height="7"/><rect x="74.5" y="8" width="3" height="7"/></g>'
+    + '<rect x="10" y="14" width="70" height="4" rx="2" fill="#4a4e55"/>'
+    + '<path d="M28 12 Q45 4 62 12 L60 24 Q45 28 30 24 Z" fill="#5f646c"/><circle cx="60" cy="17" r="2" fill="#e23b2e"/>'
+    + '<g stroke="#2a2a2a" stroke-width="1.4"><line x1="38" y1="25" x2="36" y2="32"/><line x1="52" y1="25" x2="54" y2="32"/></g>'
+    + '<rect x="33" y="31" width="24" height="22" rx="4" fill="#b37a2c"/><rect x="33" y="35" width="24" height="3" fill="#7d5319"/><rect x="33" y="46" width="24" height="3" fill="#7d5319"/>'
+    + '<text x="45" y="44.5" font-size="6.5" font-weight="700" fill="#2a1a08" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif">BIER</text>'
+    + '</svg>';
+  function droneHit(d) {
+    const r = d.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.7;
+    d.style.left = `${r.left}px`; d.style.top = `${r.top}px`; d.style.transform = "none";
+    d.classList.add("downed");
+    setTimeout(() => d.remove(), 1800);
+    const puff = document.createElement("div");
+    puff.className = "puff";
+    puff.style.left = `${cx}px`; puff.style.top = `${cy - 10}px`;
+    document.body.append(puff);
+    setTimeout(() => puff.remove(), 700);
+    for (let i = 0; i < 34; i++) {
+      const b = document.createElement("div");
+      b.className = i % 5 === 0 ? "brew foam" : "brew";
+      const sz = 7 + Math.random() * 9;
+      b.style.width = b.style.height = `${sz}px`;
+      b.style.left = `${cx}px`; b.style.top = `${cy}px`;
+      b.style.setProperty("--dx", `${(Math.random() * 180 - 90).toFixed(0)}px`);
+      b.style.setProperty("--up", `${(-20 - Math.random() * 60).toFixed(0)}px`);
+      b.style.setProperty("--fall", `${Math.round(innerHeight - cy + 40)}px`);
+      b.style.animationDuration = `${1.3 + Math.random() * 0.9}s`;
+      document.body.append(b);
+      setTimeout(() => b.remove(), 2400);
+    }
+    const a = audio();
+    if (a) { noise(a, 0.25, 600, 0.6, 0.5, "lowpass"); for (let i = 0; i < 6; i++) tone(a, 300 + Math.random() * 200, 0.07, 0.06, "sine", 0.15 + i * 0.09, 120); }
+  }
+  function shoot(flak, d) {
+    if (!flak.isConnected || !d.isConnected || d.classList.contains("downed")) return;
+    const fr = flak.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const px = fr.left + 80, py = fr.top + 28;
+    const tx = dr.left + dr.width / 2, ty = dr.top + dr.height / 2;
+    const ang = Math.atan2(ty - py, tx - px);
+    flak.querySelector(".barrel").setAttribute("transform", `rotate(${(ang * 180 / Math.PI).toFixed(1)} 80 28)`);
+    const mx = px + Math.cos(ang) * 44, my = py + Math.sin(ang) * 44;
+    const len = Math.hypot(tx - mx, ty - my);
+    const a = audio();
+    [0, 140, 280].forEach((w, i) => setTimeout(() => {
+      const t = document.createElement("div");
+      t.className = "tracer";
+      t.style.left = `${mx}px`; t.style.top = `${my}px`; t.style.width = `${len}px`;
+      t.style.transform = `rotate(${ang}rad)`;
+      t.innerHTML = "<span></span>";
+      document.body.append(t);
+      setTimeout(() => t.remove(), 400);
+      if (a) noise(a, 0.09, 180, 0.9, 0.45, "lowpass");
+      if (i === 2) setTimeout(() => droneHit(d), 160);
+    }, w));
+  }
+  happenings.flak = function flak() {
+    const truck = drive(FLAK, "flak", 14);
+    [1500, 3500, 5500].forEach((w) => setTimeout(() => {
+      const d = document.createElement("div");
+      d.className = "drone";
+      d.innerHTML = DRONE;
+      d.style.top = `${8 + Math.random() * 22}vh`;
+      document.body.append(d);
+      setTimeout(() => d.remove(), 8200);
+      setTimeout(() => shoot(truck, d), 2900 + Math.random() * 700);
+    }, w));
+    const a = audio();
+    if (a) for (let i = 0; i < 8; i++) tone(a, 60 + Math.random() * 10, 0.25, 0.04, "sawtooth", i * 0.3);
+    firstToast("flak", "Drohnenabwehr!", "Feindliche Bierdrohnen im Anflug. Treffer! Leider geht das ganze Freibier auf den Boden.");
+  };
+  const POOLS = { n: ["tank", "tanker", "screws", "flak"], i: ["goblin", "clovers", "goblin", "clovers", "tanker", "flak"], f: ["ball", "ball", "tank", "screws", "flak"] };
   let screwToastShown = false;
   let lastHappening = "";
   function happen(name) {
